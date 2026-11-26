@@ -5,79 +5,244 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manual · FM1 YOGA</title>
 <meta name="description" content="The manual for FM1 YOGA, a firmware for the M-VAVE FM-1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* paper and ink: warm white paper, ink-blue type, vermilion for what is played, mustard for asides; a shade of the
-   paper for code and callouts (CTL-1's; a firmware may restyle its site) */
+/* FM1 YOGA's site, in the FM-1's own colours: the graphite of the case, the light keys, the turquoise ring on its
+   screen. One family in two widths: Barlow Semi Condensed, like the labels on the panel, for headings and the
+   programs; Barlow for reading. Light by default, the case's graphite for prefers-color-scheme: dark.
+   tools/site.sh puts this into the front pages (app/site/index.html, index-de.html) and, in place of
+   base/tools/manual_html.py's own style, into the manuals (their markup at the end: .page, .site, main, ...) */
 :root {
-  --paper: #fbf8f1; --sheet: #efe9dc; --rule: #ddd4c2; --ink: #1e2b5a; --muted: #5d6585;
-  --hot: #e5482e; --hot-t: #f8d3c9; --cool: #d9a21b; --cool-t: #f5e4b8;
-  --hot-ink: #c23a22;                                 /* the vermilion as text: 4.5:1 on the paper */
-  color-scheme: light;
+  --case: #3a3d42;         /* the FM-1's case: the hero and the header */
+  --case-ink: #eceeef;
+  --case-muted: #aab0b6;
+  --case-rule: #50545a;
+  --ring: #5ec4c8;         /* the turquoise ring on the screen, on graphite */
+  --paper: #f3f4f5;        /* the keys */
+  --surface: #e7e9eb;
+  --ink: #2a2e33;
+  --muted: #5d636a;
+  --rule: #d3d7da;
+  --accent: #1b6e73;       /* the ring, dark enough to read on the paper (5:1) */
+  --focus: #1b6e73;
+  --display: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --text: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --measure: 40rem;
+  --wide: 68rem;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  color-scheme: light dark;
 }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #2a2d31;
+    --surface: #33363b;
+    --ink: #e6e8ea;
+    --muted: #a6acb2;
+    --rule: #44484e;
+    --accent: #6ccbcf;
+    --focus: #6ccbcf;
+  }
+}
+
+/* ---- the base ---- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--paper); color: var(--ink); margin: 0;
-  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
-  padding-inline: 16px; padding-block: 32px 64px;
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--text);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
-main { max-width: 46rem; margin: 0 auto; }
-.page > .site { max-width: 46rem; margin-inline: auto; }
-main:focus { outline: none; }
-h1, h2, h3 { font-family: inherit; text-wrap: balance; line-height: 1.2; }
-h1 { font-size: 2.2rem; font-weight: 700; margin: 0 0 .4rem; letter-spacing: .02em; }
-h2 { font-size: 1.3rem; font-weight: 700; margin: 3rem 0 .8rem; padding-top: .8rem; border-top: 2px solid var(--ink); }
-h2 .num { color: var(--hot); margin-right: .5em; font-variant-numeric: tabular-nums; }
-h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .5rem; }
-p, li { max-width: 65ch; }
-p { margin: 0 0 1rem; }
-ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
-li { margin: .2rem 0; }
-li::marker { color: var(--hot); }
-strong { font-weight: 700; }
-a { color: var(--ink); text-decoration-color: var(--hot); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-a:hover { background: var(--hot-t); }
-:focus-visible { outline: 3px solid var(--hot-ink); outline-offset: 2px; }
-.skip { position: absolute; left: 16px; top: -100px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 0 0 6px 6px; z-index: 1; }
+img { max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+.skip {
+  position: absolute; left: 1rem; top: -100px; z-index: 60; padding: .5rem .9rem;
+  background: var(--ring); color: #1d2023; font-weight: 600; text-decoration: none; border-radius: 0 0 6px 6px;
+}
 .skip:focus { top: 0; }
-code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .86em; }
-code { background: var(--sheet); padding: .08em .35em; border-radius: 3px; }
-pre { background: var(--sheet); border-radius: 6px; padding: 14px 16px; overflow-x: auto; line-height: 1.45; margin: 0 0 1.2rem; }
-pre code { background: none; padding: 0; font-size: inherit; }
-hr { display: none; }
-.table { overflow-x: auto; margin: 0 0 1.3rem; }
-table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--rule); }
-th { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--muted); border-bottom: 2px solid var(--ink); }
-td:first-child { white-space: nowrap; }
-.lede { margin-bottom: 1.6rem; }
-.status { background: var(--sheet); border-radius: 6px; padding: 12px 16px; }
-.status p { margin: 0; }
-.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.2rem; margin: 0 0 1.6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); }
-.site .home { font-size: 1.1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); text-decoration: none; }
-.site .home:hover { color: var(--hot-ink); background: none; }
-.site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .92rem; }
-.site nav a { color: var(--ink); text-underline-offset: 3px; }
-.site nav a[aria-current] { text-decoration: none; color: var(--hot-ink); }
-a.home { color: inherit; text-decoration: none; }
-a.home:hover { background: none; color: var(--hot-ink); }
-main > a.home { display: inline-block; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
-.callout { border-left: 4px solid var(--cool); background: var(--cool-t); padding: 10px 16px; margin: 0 0 1.2rem; max-width: 65ch; border-radius: 0 6px 6px 0; }
-.callout p { margin: 0; }
-details { background: var(--sheet); border-radius: 6px; padding: 0 16px; margin: 0 0 1.2rem; }
-details > summary { cursor: pointer; padding: 10px 0; }
-details[open] > summary { margin-bottom: .4rem; }
-details > :last-child { margin-bottom: 1rem; }
-.swatch { display: inline-block; width: .7em; height: .7em; margin-right: .4em; vertical-align: .02em; }
-nav.contents ol { columns: 2 14rem; column-gap: 2rem; padding-left: 1.3rem; }
-.figs { display: flex; flex-wrap: wrap; gap: 20px; margin: .4rem 0 1.6rem; }
-figure { margin: 0; flex: 0 1 auto; }
-figure img { display: block; max-width: 100%; height: auto; }
-figure.shot img { width: 300px; image-rendering: pixelated; border-radius: 4px; box-shadow: 0 0 0 1px var(--rule); }
-figure.wide { flex-basis: 100%; }
-figure.wide img { width: 100%; }
-figcaption { color: var(--muted); font-size: .88rem; margin-top: .4rem; max-width: 300px; }
-figure.wide figcaption { max-width: none; }
-nav.contents li { break-inside: avoid; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---- the header, on the case (front pages and manuals) ---- */
+.bar, .page > .site {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--case); color: var(--case-ink); border-bottom: 1px solid var(--case-rule);
+}
+.bar-in, .page > .site {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.75rem; min-height: 3.75rem;
+}
+.bar-in { max-width: var(--wide); margin: 0 auto; padding: .5rem var(--gutter); }
+.page > .site { margin: 0; padding: .5rem max(var(--gutter), calc((100% - var(--wide)) / 2 + var(--gutter))); }
+.bar .home, .site .home {
+  font: 600 1.25rem/1 var(--display); letter-spacing: .02em; color: var(--case-ink); text-decoration: none;
+}
+.bar nav, .site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: .95rem; }
+.bar nav a, .site nav a { color: var(--case-muted); text-decoration: none; }
+.bar nav a:hover, .site nav a:hover, .bar nav a[aria-current], .site nav a[aria-current] { color: var(--case-ink); }
+.bar :focus-visible, .site :focus-visible, .hero :focus-visible { outline-color: var(--ring); }
+@media (max-width: 34rem) { .bar nav .opt { display: none; } }
+
+/* ---- the front pages ---- */
+.wrap { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
+a.link, .front main a:not(.btn) { color: inherit; text-decoration: underline; text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a.link:hover, .front main a:not(.btn):hover { text-decoration-thickness: 2px; }
+
+.hero { background: var(--case); color: var(--case-ink); padding: clamp(3.5rem, 9vw, 7rem) 0 0; overflow: hidden; }
+.hero h1 {
+  font: 500 clamp(2.75rem, 7.5vw, 5.75rem)/.98 var(--display); letter-spacing: -.01em;
+  margin: 0 0 1.75rem; max-width: 13ch; text-wrap: balance;
+}
+.hero .lede { font-size: clamp(1.125rem, 1.6vw, 1.3rem); line-height: 1.55; color: var(--case-muted);
+  max-width: 36rem; margin: 0 0 2.25rem; }
+.hero .lede strong { color: var(--case-ink); font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 2.875rem; padding: 0 1.5rem; border-radius: 999px;
+  font: 600 1.0625rem/1 var(--display); letter-spacing: .02em; text-decoration: none;
+}
+.btn-ring { background: var(--ring); color: #1d2023; }
+.btn-ring:hover { background: #7ad3d6; }
+.btn-line { color: var(--case-ink); box-shadow: inset 0 0 0 1px var(--case-muted); }
+.btn-line:hover { box-shadow: inset 0 0 0 1px var(--case-ink); }
+.hero .fine { font-size: .9rem; color: var(--case-muted); margin: 1rem 0 0; max-width: 36rem; }
+@media (min-width: 64rem) {
+  .hero { padding-top: 4.5rem; }
+  .hero-head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: end; }
+  .hero h1 { margin: 0; max-width: none; font-size: clamp(3.5rem, 5.6vw, 5.25rem); }
+  .hero .lede { margin-bottom: 1.75rem; }
+}
+
+/* the hero's course of a session: the rhythm sinks from theta into delta, rests, and rises to wake you */
+.course { position: relative; margin: clamp(3rem, 7vw, 5rem) 0 0; padding-bottom: 1.5rem; }
+.course-plot { position: relative; height: clamp(9rem, 20vw, 13rem); }
+.course svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.course .grid line { stroke: var(--case-rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.course .line { fill: none; stroke: var(--ring); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; }
+.course .band { position: absolute; left: 0; transform: translateY(-115%); font-size: .8rem; color: var(--case-muted); }
+.course .phases { display: grid; grid-template-columns: 22% 34% 30% 14%; margin: .9rem 0 0; padding: 0;
+  list-style: none; font-size: .9rem; color: var(--case-muted); }
+.course .phases li { border-left: 1px solid var(--case-rule); padding: 0 .75rem 0 .6rem; line-height: 1.35; }
+.course .phases b { display: block; font: 600 1.0625rem/1.3 var(--display); color: var(--case-ink); letter-spacing: .01em; }
+.course figcaption { margin: 1.25rem 0 0; font-size: .9rem; color: var(--case-muted); max-width: 40rem; }
+@media (max-width: 40rem) {
+  .course .phases { grid-template-columns: 1fr 1fr; row-gap: .9rem; }
+}
+/* one moment of motion: the line is drawn once, as slowly as an out-breath */
+@media (prefers-reduced-motion: no-preference) {
+  .course svg .line { clip-path: inset(-10% 100% -10% 0); animation: exhale 6.5s cubic-bezier(.3, .1, .3, 1) .4s forwards; }
+  @keyframes exhale { to { clip-path: inset(-10% -2% -10% 0); } }
+}
+
+.panel { background: linear-gradient(var(--case) 0 4.5rem, var(--paper) 4.5rem); margin-top: -1px; padding: 1px 0 clamp(3rem, 7vw, 5rem); }
+.panel figure.wrap { margin: 0 auto; }
+.panel img { display: block; width: 100%; }
+.panel figcaption { margin-top: .9rem; color: var(--muted); font-size: .95rem; }
+
+.sect { padding: clamp(3rem, 7vw, 5.5rem) 0; border-top: 1px solid var(--rule); }
+.sect h2 { font: 600 clamp(1.75rem, 3.4vw, 2.5rem)/1.1 var(--display); letter-spacing: -.005em; margin: 0 0 1rem; }
+.sect .intro { color: var(--muted); max-width: var(--measure); margin: 0 0 2.5rem; font-size: 1.125rem; }
+.split { display: grid; gap: 0 4rem; }
+@media (min-width: 56rem) { .split { grid-template-columns: 17rem 1fr; } .split .intro { margin-bottom: 0; } }
+
+/* the programs: a tuning list, the names as on the screen */
+.programs { margin: 0; padding: 0; list-style: none; }
+.programs li { display: grid; grid-template-columns: minmax(8.5rem, 12rem) 1fr; gap: .25rem 1.5rem; align-items: baseline;
+  padding: 1rem 0; border-top: 1px solid var(--rule); }
+.programs li:last-child { border-bottom: 1px solid var(--rule); }
+.programs .name { font: 600 1.5rem/1.1 var(--display); letter-spacing: .04em; }
+.programs .hz { font: 500 1.5rem/1.1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.programs .hz small { font-size: .9rem; font-weight: 500; margin-left: .2em; }
+.programs .what { grid-column: 1 / -1; color: var(--muted); font-size: 1rem; }
+@media (min-width: 40rem) {
+  .programs li { grid-template-columns: 11rem 9.5rem 1fr; }
+  .programs .what { grid-column: 3; }
+}
+
+/* the rest of what it does: term and text, two columns on a wide screen */
+.features { display: grid; gap: 2.25rem 3.5rem; margin: 0; }
+@media (min-width: 46rem) { .features { grid-template-columns: 1fr 1fr; } }
+.features dt { font: 600 1.3rem/1.2 var(--display); margin: 0 0 .4rem; }
+.features dd { margin: 0; color: var(--muted); max-width: 34rem; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 0 0 2.5rem; max-width: var(--measure); }
+.steps li { counter-increment: step; position: relative; padding: 0 0 0 3.25rem; margin: 0 0 1.25rem; min-height: 2.25rem; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -.2rem; width: 2.25rem; height: 2.25rem;
+  display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--accent); color: var(--accent);
+  font: 600 1.05rem/1 var(--display);
+}
+.code, .page pre { background: var(--surface); border-radius: 8px; padding: 1rem 1.25rem; overflow-x: auto;
+  font: .875rem/1.6 var(--mono); margin: 0; max-width: var(--measure); }
+.alt { color: var(--muted); margin: 0 0 .75rem; max-width: var(--measure); }
+.note, .page .callout { max-width: var(--measure); padding: 1rem 1.25rem; border-left: 3px solid var(--accent);
+  background: var(--surface); border-radius: 0 8px 8px 0; font-size: .95rem; }
+.note { margin: 2.5rem 0 0; }
+.note p, .page .callout p { margin: 0; }
+
+.foot { border-top: 1px solid var(--rule); color: var(--muted); font-size: .95rem; }
+.foot .wrap { padding-top: 2.5rem; padding-bottom: 3rem; display: grid; gap: .6rem; }
+.foot p { margin: 0; max-width: 46rem; }
+.foot .links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; color: var(--ink); }
+.foot a { color: inherit; }
+
+/* ---- the manuals (base/tools/manual_html.py's markup) ---- */
+.page main { max-width: 46rem; margin: 0 auto; padding: 3.5rem var(--gutter) 6rem; }
+.page main:focus { outline: none; }
+.page h1, .page h2, .page h3 { font-family: var(--display); text-wrap: balance; line-height: 1.12; }
+.page h1 { font-size: clamp(2.5rem, 6vw, 3.5rem); font-weight: 500; margin: 0 0 .75rem; }
+.page h2 { font-size: 2rem; font-weight: 600; margin: 4.5rem 0 1.25rem; padding-top: 1.75rem; border-top: 1px solid var(--rule); }
+.page h2 .num { color: var(--accent); font-weight: 500; margin-right: .5em; font-variant-numeric: tabular-nums; }
+.page h3 { font-size: 1.375rem; font-weight: 600; margin: 2.5rem 0 .6rem; }
+.page p, .page li { max-width: 68ch; }
+.page p { margin: 0 0 1rem; }
+.page ul, .page ol { padding-left: 1.35rem; margin: 0 0 1.25rem; }
+.page li { margin: .35rem 0; }
+.page li::marker { color: var(--accent); }
+.page strong { font-weight: 600; }
+.page a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px;
+  text-underline-offset: 3px; }
+.page a:hover { text-decoration-thickness: 2px; }
+.page .lede { color: var(--muted); margin-bottom: 2rem; }
+.page code { font: .86em var(--mono); background: var(--surface); padding: .1em .35em; border-radius: 4px; }
+.page pre { margin: 0 0 1.25rem; }
+.page pre code { background: none; padding: 0; font-size: inherit; }
+.page hr { display: none; }
+.page .callout { margin: 0 0 1.5rem; }
+
+.page .table { overflow-x: auto; margin: 0 0 1.75rem; border-top: 2px solid var(--ink); }
+.page table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.page th, .page td { text-align: left; vertical-align: top; padding: .6rem .9rem .6rem 0; }
+.page th { font: 600 1rem/1.3 var(--display); color: var(--ink); }
+.page td { border-top: 1px solid var(--rule); }
+.page td:first-child { white-space: nowrap; }
+
+.page nav.contents { background: var(--surface); border-radius: 10px; padding: 1.25rem 1.5rem; margin: 2.5rem 0; }
+.page nav.contents h2 { margin: 0 0 .75rem; padding: 0; border: 0; font-size: 1.25rem; }
+.page nav.contents ol { columns: 2 15rem; column-gap: 2rem; margin: 0; padding-left: 1.5rem; }
+.page nav.contents li { break-inside: avoid; margin: .2rem 0; }
+.page nav.contents a { text-decoration: none; }
+.page nav.contents a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+
+.page .figs { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: .5rem 0 2rem; }
+.page figure { margin: 0; flex: 0 1 auto; }
+.page figure img { display: block; max-width: 100%; height: auto; }
+.page figure.shot img { width: 240px; image-rendering: pixelated; border-radius: 6px; box-shadow: 0 0 0 6px var(--case); }
+.page figure.wide { flex-basis: 100%; }
+.page figure.wide img { width: 100%; border-radius: 8px; }
+.page figcaption { color: var(--muted); font-size: .85rem; margin-top: .75rem; max-width: 240px; }
+/* the figures that are not screen captures (the panel, the keys, the quick start): the column's width */
+.page figure.shot:has(img:not([src*="screen-"])) { flex-basis: 100%; }
+.page figure.shot img:not([src*="screen-"]) { width: 100%; image-rendering: auto; box-shadow: none; }
+/* the panel's picture in docs/img keeps its light margin for the README: cut it off here */
+.page figure.shot img[src$="panel.png"] { clip-path: inset(.6% .45% round 3.6% / 5.7%); }
+.page figure.shot:has(img:not([src*="screen-"])) figcaption { max-width: none; }
+.page figure.wide figcaption { max-width: none; }
+.page details { border: 1px solid var(--rule); border-radius: 8px; padding: 0 1rem; margin: 0 0 1.25rem; }
+.page details > summary { cursor: pointer; padding: .75rem 0; }
+.page main > a.home { display: inline-block; font-size: .9rem; color: var(--muted); text-decoration: none; margin: 0 0 .5rem; }
 </style>
 </head>
 <body>
@@ -144,7 +309,7 @@ nav.contents li { break-inside: avoid; }
 <h2 id="the-screen">The screen</h2>
 <div class="figs"><figure class="shot"><img src="img/bildschirm.png" alt="The screen during a program, every element labelled" loading="lazy"><figcaption>The screen during a program, every element labelled</figcaption></figure></div>
 <p>The <strong>ring</strong> in the middle breathes along: it widens as you breathe in and narrows as you breathe out. It makes a calm breathing guide. After 30 seconds without input the screen dims; you can change that under SETUP.</p>
-<div class="table" tabindex="0" role="region" aria-label="Table: The screen (, , )"><table><thead><tr><th></th><th></th><th></th></tr></thead><tbody><tr><td>&lt;img src="img/screen-bereit.png" width="240" alt="Ready: JOURNEY, 10 MIN"&gt;</td><td>&lt;img src="img/screen-laeuft.png" width="240" alt="A program running"&gt;</td><td>&lt;img src="img/screen-uebergang.png" width="240" alt="Transition 174 &gt; 396"&gt;</td></tr><tr><td><strong>Ready</strong>: program and duration</td><td><strong>Running</strong>: phase, rhythm, time left</td><td><strong>Transition</strong> in JOURNEY</td></tr><tr><td>&lt;img src="img/screen-pause.png" width="240" alt="Pause"&gt;</td><td>&lt;img src="img/screen-aufwachen.png" width="240" alt="Awaken"&gt;</td><td>&lt;img src="img/screen-namaste.png" width="240" alt="Namaste"&gt;</td></tr><tr><td><strong>Pause</strong></td><td><strong>Awaken</strong></td><td><strong>End</strong></td></tr></tbody></table></div>
+<div class="figs"><figure class="shot"><img src="img/screen-bereit.png" alt="Ready: JOURNEY, 10 MIN" loading="lazy"><figcaption>Ready: program and duration</figcaption></figure><figure class="shot"><img src="img/screen-laeuft.png" alt="A program running" loading="lazy"><figcaption>Running: phase, rhythm, time left</figcaption></figure><figure class="shot"><img src="img/screen-uebergang.png" alt="Transition 174 &gt; 396" loading="lazy"><figcaption>Transition in JOURNEY</figcaption></figure><figure class="shot"><img src="img/screen-pause.png" alt="Pause" loading="lazy"><figcaption>Pause</figcaption></figure><figure class="shot"><img src="img/screen-aufwachen.png" alt="Awaken" loading="lazy"><figcaption>Awaken</figcaption></figure><figure class="shot"><img src="img/screen-namaste.png" alt="Namaste" loading="lazy"><figcaption>End</figcaption></figure></div>
 <hr>
 <h2 id="the-programs">The programs</h2>
 <div class="table" tabindex="0" role="region" aria-label="Table: The programs (Program, Carrier, Course)"><table><thead><tr><th>Program</th><th>Carrier</th><th>Course</th></tr></thead><tbody><tr><td><strong>EARTH</strong></td><td>174 Hz</td><td>arrive (theta) → deepen → rest (delta)</td></tr><tr><td><strong>RELEASE</strong></td><td>396 Hz</td><td>the same course</td></tr><tr><td><strong>HEART</strong></td><td>432 Hz</td><td>the same course</td></tr><tr><td><strong>TRANSFORM</strong></td><td>528 Hz</td><td>the same course</td></tr><tr><td><strong>JOURNEY</strong></td><td>174 → 396 → 432 → 528 Hz</td><td>from theta to delta, with smooth transitions</td></tr><tr><td><strong>MANUAL</strong></td><td>your choice</td><td>set the carrier and the brainwave rate yourself</td></tr></tbody></table></div>
@@ -156,11 +321,10 @@ nav.contents li { break-inside: avoid; }
 <p>The announcement always appears, even with the LED breath off. A new carrier in MANUAL changes at once, so there is only the second stage.</p>
 <p><strong>ENDLESS</strong> (PRESETS all the way right) works in every program. The course is that of a 20-minute program; after it, the program stays in the resting phase (delta, on 528 Hz in JOURNEY) until you <strong>hold REC for 1 s</strong>. The screen then shows the time passed instead of the time left.</p>
 <h3 id="manual">MANUAL</h3>
-<p>&lt;img src="img/screen-manuell.png" width="240" align="right" alt="MANUAL: 432 Hz, theta 5.0 Hz, 20 MIN"&gt;</p>
+<div class="figs"><figure class="shot"><img src="img/screen-manuell.png" alt="MANUAL: 432 Hz, theta 5.0 Hz, 20 MIN" loading="lazy"><figcaption>MANUAL: 432 Hz, theta 5.0 Hz, 20 MIN</figcaption></figure></div>
 <p>In manual mode you decide:</p>
 <ul><li><strong>K3</strong>: brainwave rate 0.5–7.0 Hz (delta or theta)</li><li><strong>K4</strong>: carrier 174, 396, 432 or 528 Hz</li><li><strong>PRESETS</strong>: timer 5–60 minutes or ENDLESS</li></ul>
 <p>Both can be changed while it runs. A new carrier crossfades smoothly in 10 seconds, and the garden moves into the new key with it. With a timer, the last 60–90 seconds of the set time are the wake-up.</p>
-<p>&lt;br clear="right"&gt;</p>
 <p><strong>No two runs sound alike.</strong> Each start varies at random:</p>
 <ul><li>the length of the phases (±15 %) and the exact brainwave rates within their band</li><li>overtones, beating and breathing pace (they also drift slowly on)</li><li>when singing bowls and chimes sound</li><li>the garden's recipe: key, pad sound (Rhodes or Voices), tempo, density, reverb</li><li>in JOURNEY, sometimes the order of 396 and 432 Hz</li></ul>
 <hr>
@@ -183,10 +347,9 @@ nav.contents li { break-inside: avoid; }
 <ul><li>The levels you set are kept. Mute is only a switch.</li><li>A group (key 1 or 6) remembers the states of its parts.</li><li>A running program keeps running even when everything is muted. Key 11 is handy for an announcement in class, for example.</li><li>It is not saved: after switching on, everything sounds.</li></ul>
 <hr>
 <h2 id="the-sequencer-your-own-patterns">The sequencer: your own patterns</h2>
-<p>&lt;img src="img/screen-sequenzer.png" width="240" align="right" alt="The SEQUENCER page: tempo, length and the four patterns"&gt;</p>
+<div class="figs"><figure class="shot"><img src="img/screen-sequenzer.png" alt="The SEQUENCER page: tempo, length and the four patterns" loading="lazy"><figcaption>The SEQUENCER page: tempo, length and the four patterns</figcaption></figure></div>
 <p>You can record four patterns of your own. They run in <strong>every program</strong> and repeat until you choose another. A pattern remembers <strong>what</strong> you played: keys, singing bowls and muting. The pitch comes from the program that is running. In JOURNEY a pattern therefore follows the carrier, and you can change the instrument and the scale afterwards too.</p>
 <p><strong>Patterns 1–4</strong> are on <strong>OCT−, OCT+, EDIT and ARP</strong>. When a pattern plays a note, the long key it plays lights up briefly.</p>
-<p>&lt;br clear="right"&gt;</p>
 <h3 id="recording">Recording</h3>
 <ol><li>Start a program with <strong>PLAY</strong>. Recording works only while one runs.</li><li>Press <strong>SEQ</strong>. K1 sets the tempo, K2 the length.</li><li>Press <strong>REC</strong>. The pattern starts, REC blinks with the beat.</li><li>Play on the long keys. <strong>LFO</strong> strikes a singing bowl, the small keys mute.</li><li>The pattern runs as a loop, so you can add to it round by round.</li><li>Press <strong>REC</strong> to stop recording, and <strong>SAVE</strong> to keep the patterns.</li></ol>
 <p>Everything is rounded to the nearest eighth. A step is an eighth note, so 32 steps last 24 seconds at tempo 40. A pattern holds up to 96 events. When it is full, the screen shows FULL.</p>
@@ -205,22 +368,21 @@ nav.contents li { break-inside: avoid; }
 <ul><li><strong>K1–K4</strong> change the page's four values.</li><li><strong>SELECT</strong> turns through the sub-pages; the dots at the bottom show where you are.</li><li><strong>SAVE</strong> saves everything.</li></ul>
 <p>Many values start on <strong>AUTO</strong> (a dotted line). Then every start draws the value anew. Turn the knob and your fixed value applies. Turned all the way left, it is on AUTO again. Changes take effect at once, even while a program runs.</p>
 <h3 id="sound-fx-the-yoga-layer">SOUND (FX): the yoga layer</h3>
-<div class="table" tabindex="0" role="region" aria-label="Table: SOUND (FX): the yoga layer (, )"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>&lt;img src="img/screen-klang.png" width="240" alt="SOUND: overview"&gt;</td><td>&lt;img src="img/screen-klang-drone.png" width="240" alt="SOUND: DRONE"&gt;</td></tr><tr><td>Overview: the four levels</td><td>Sub-page DRONE</td></tr></tbody></table></div>
+<div class="figs"><figure class="shot"><img src="img/screen-klang.png" alt="SOUND: overview" loading="lazy"><figcaption>Overview: the four levels</figcaption></figure><figure class="shot"><img src="img/screen-klang-drone.png" alt="SOUND: DRONE" loading="lazy"><figcaption>Sub-page DRONE</figcaption></figure></div>
 <div class="table" tabindex="0" role="region" aria-label="Table: SOUND (FX): the yoga layer (Sub-page, K1, K2, K3, K4)"><table><thead><tr><th>Sub-page</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr></thead><tbody><tr><td>Overview</td><td>drone</td><td>breath</td><td>bowls</td><td>space</td></tr><tr><td>DRONE</td><td>level</td><td>overtones (AUTO, 0–10)</td><td>beating (AUTO, 0–10)</td><td>pulse depth in ISO (AUTO, 0–10)</td></tr><tr><td>BREATH</td><td>level</td><td>rate (AUTO, 3–8 breaths/min)</td><td>colour of the surf (dark – bright)</td><td>swell: how much the drone breathes along</td></tr><tr><td>BOWLS</td><td>level</td><td>chimes (AUTO, 0 = off – 10 = often)</td><td>register (low, middle, high)</td><td>ring (short – long)</td></tr><tr><td>SPACE</td><td>reverb amount</td><td>reverb size (AUTO, 0–10)</td><td>echo amount</td><td>–</td></tr></tbody></table></div>
 <h3 id="garden-env-the-musical-layer">GARDEN (ENV): the musical layer</h3>
-<div class="table" tabindex="0" role="region" aria-label="Table: GARDEN (ENV): the musical layer (, )"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>&lt;img src="img/screen-garten.png" width="240" alt="GARDEN: overview"&gt;</td><td>&lt;img src="img/screen-garten-pads.png" width="240" alt="GARDEN: PADS"&gt;</td></tr><tr><td>Overview: the four levels</td><td>Sub-page PADS</td></tr></tbody></table></div>
+<div class="figs"><figure class="shot"><img src="img/screen-garten.png" alt="GARDEN: overview" loading="lazy"><figcaption>Overview: the four levels</figcaption></figure><figure class="shot"><img src="img/screen-garten-pads.png" alt="GARDEN: PADS" loading="lazy"><figcaption>Sub-page PADS</figcaption></figure></div>
 <div class="table" tabindex="0" role="region" aria-label="Table: GARDEN (ENV): the musical layer (Sub-page, K1, K2, K3, K4)"><table><thead><tr><th>Sub-page</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr></thead><tbody><tr><td>Overview</td><td>pads</td><td>bells</td><td>bass</td><td>echo</td></tr><tr><td>PADS</td><td>level</td><td>colour (AUTO, Rhodes, Voices)</td><td>brightness (AUTO, 0–10)</td><td>chord changes (AUTO, 0 = rare – 10 = often)</td></tr><tr><td>BELLS</td><td>instrument (bells, handpan, kalimba, tongue, bowls, Koshi)</td><td>density (AUTO, 0–10)</td><td>tone (AUTO, soft – bright)</td><td>octave (AUTO, −2 to +2)</td></tr><tr><td>BASS</td><td>level</td><td>octave (AUTO, −1 to +1)</td><td>glide (AUTO, 0–10)</td><td>fifth (AUTO, 0–10)</td></tr><tr><td>ECHO</td><td>level</td><td>echo time (AUTO, 1/4. to 4 bars)</td><td>the garden's reverb (AUTO, 0–10)</td><td>motion (AUTO, 0–10)</td></tr></tbody></table></div>
 <p>Instead of the bells, the bell loops can play one of the keys' instruments: handpan, kalimba, tongue drum, singing bowls or Koshi. Choose it with K1 on the BELLS sub-page; the bells' level is therefore not there but on the overview (K2). The loops have voices of their own for it and take no notes away from you while you play the keys. The keys' instrument, scale and ring (SEL) do not apply to the loops: they play the garden's notes, and TONE makes the instrument brighter or softer. Wherever BELLS would appear, on the overview, at the top of the sub-page and in the message of small key 8, the instrument's name appears instead.</p>
 <h3 id="instrument-sel-the-keys">INSTRUMENT (SEL): the keys</h3>
-<div class="table" tabindex="0" role="region" aria-label="Table: INSTRUMENT (SEL): the keys (, , )"><table><thead><tr><th></th><th></th><th></th></tr></thead><tbody><tr><td>&lt;img src="img/screen-instrument-spiel.png" width="240" alt="Instrument: PLAY"&gt;</td><td>&lt;img src="img/screen-instrument-klang.png" width="240" alt="Instrument: TONE"&gt;</td><td>&lt;img src="img/screen-instrument-raum.png" width="240" alt="Instrument: SPACE"&gt;</td></tr><tr><td>PLAY</td><td>TONE</td><td>SPACE</td></tr></tbody></table></div>
+<div class="figs"><figure class="shot"><img src="img/screen-instrument-spiel.png" alt="Instrument: PLAY" loading="lazy"><figcaption>PLAY</figcaption></figure><figure class="shot"><img src="img/screen-instrument-klang.png" alt="Instrument: TONE" loading="lazy"><figcaption>TONE</figcaption></figure><figure class="shot"><img src="img/screen-instrument-raum.png" alt="Instrument: SPACE" loading="lazy"><figcaption>SPACE</figcaption></figure></div>
 <div class="table" tabindex="0" role="region" aria-label="Table: INSTRUMENT (SEL): the keys (Sub-page, K1, K2, K3, K4)"><table><thead><tr><th>Sub-page</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr></thead><tbody><tr><td>PLAY</td><td>instrument</td><td>level</td><td>scale</td><td>ding (AUTO = follows the carrier, or fixed 174/396/432/528)</td></tr><tr><td>TONE</td><td>ring</td><td>brightness</td><td>dynamics (0 = every strike alike)</td><td>–</td></tr><tr><td>SPACE</td><td>reverb</td><td>echo</td><td>–</td><td>–</td></tr></tbody></table></div>
 <p><strong>Scales:</strong> KURD (minor, the classic), CELTIC (minor), INTEGRAL, PYGMY, HIJAZ (oriental), SABYE (major, bright), AKEBONO (Japanese, very calm). With the ding on AUTO it sits on 174, 198, 216 or 264 Hz, depending on the carrier.</p>
 <h3 id="setup-glo">SETUP (GLO)</h3>
-<p>&lt;img src="img/screen-setup.png" width="240" align="right" alt="SETUP: LED breath, dimming, language"&gt;</p>
+<div class="figs"><figure class="shot"><img src="img/screen-setup.png" alt="SETUP: LED breath, dimming, language" loading="lazy"><figcaption>SETUP: LED breath, dimming, language</figcaption></figure></div>
 <p>Two sub-pages, SELECT turns between them:</p>
 <div class="table" tabindex="0" role="region" aria-label="Table: SETUP (GLO) (SYSTEM, )"><table><thead><tr><th>SYSTEM</th><th></th></tr></thead><tbody><tr><td><strong>K1 LED breath</strong></td><td>on: a soft light moves right across the long keys as you breathe in, and back as you breathe out</td></tr><tr><td><strong>K2 Dim</strong></td><td>the screen dims after 30 s or 2 min without input, or never</td></tr><tr><td><strong>K3 Language</strong></td><td>Deutsch, English, Sanskrit</td></tr><tr><td><strong>Bottom: CPU, XRUN, OVER</strong></td><td>the load of the sound computation. XRUN counts blocks that finished too late (should stay 0), OVER how often the emergency brake took a voice</td></tr></tbody></table></div>
 <div class="table" tabindex="0" role="region" aria-label="Table: SETUP (GLO) (BEAT, )"><table><thead><tr><th>BEAT</th><th></th></tr></thead><tbody><tr><td><strong>K1 Tempo</strong></td><td>a silent, steady beat for you as the teacher: OFF or 20–120 a minute</td></tr><tr><td><strong>K2 Show on</strong></td><td>SCREEN (a dot at the top of the screen lights on every beat), LFO (the LFO button lights) or BOTH</td></tr></tbody></table></div>
-<p>&lt;br clear="right"&gt;</p>
 <p>The beat cannot be heard and is tied neither to the breath nor to the program. It runs at rest too, for counting breaths or the seconds in a pose, say.</p>
 <h3 id="saving">Saving</h3>
 <p><strong>SAVE</strong> keeps all settings: program, duration, ISO/BIN, all levels and fine settings, instrument, SETUP, language and the silent beat. SAVE is lit while there are unsaved changes. The small keys' mutes are not saved. SAVE also keeps the sequencer's patterns. They are stored apart from the settings, so resetting the settings leaves them alone.</p>
