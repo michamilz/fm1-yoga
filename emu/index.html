@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YOGA in the browser</title>
+<title>Emulator · FM1 YOGA</title>
 <meta name="description" content="YOGA for the M-VAVE FM-1, in the browser: the same code the FM-1 runs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,12 +77,316 @@ a { color: var(--accent); }
 .help ul { padding-left: 1.1rem; }
 kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 0 .3em; color: var(--ink); }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* FM1 YOGA's site, in the FM-1's own colours: the graphite of the case, the light keys, the turquoise ring on its
+   screen. One family in two widths: Barlow Semi Condensed, like the labels on the panel, for headings and the
+   programs; Barlow for reading. Light by default, the case's graphite for prefers-color-scheme: dark.
+   tools/site.sh puts this into the front pages (app/site/index.html, index-de.html) and, in place of
+   base/tools/manual_html.py's own style, into the manuals (their markup at the end: .page, .site, main, ...) */
+:root {
+  --case: #3a3d42;         /* the FM-1's case: the hero and the header */
+  --case-ink: #eceeef;
+  --case-muted: #aab0b6;
+  --case-rule: #50545a;
+  --ring: #5ec4c8;         /* the turquoise ring on the screen, on graphite */
+  --paper: #f3f4f5;        /* the keys */
+  --surface: #e7e9eb;
+  --ink: #2a2e33;
+  --muted: #5d636a;
+  --rule: #d3d7da;
+  --accent: #1b6e73;       /* the ring, dark enough to read on the paper (5:1) */
+  --focus: #1b6e73;
+  --display: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --text: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --measure: 40rem;
+  --wide: 68rem;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #2a2d31;
+    --surface: #33363b;
+    --ink: #e6e8ea;
+    --muted: #a6acb2;
+    --rule: #44484e;
+    --accent: #6ccbcf;
+    --focus: #6ccbcf;
+  }
+}
+
+/* ---- the base ---- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--text);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+img { max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+.skip {
+  position: absolute; left: 1rem; top: -100px; z-index: 60; padding: .5rem .9rem;
+  background: var(--ring); color: #1d2023; font-weight: 600; text-decoration: none; border-radius: 0 0 6px 6px;
+}
+.skip:focus { top: 0; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---- the header, on the case (front pages and manuals) ---- */
+.topbar, .page > .site {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--case); color: var(--case-ink); border-bottom: 1px solid var(--case-rule);
+}
+.topbar-in, .page > .site {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.75rem; min-height: 3.75rem;
+}
+.topbar-in { max-width: var(--wide); margin: 0 auto; padding: .5rem var(--gutter); }
+.page > .site { margin: 0; padding: .5rem max(var(--gutter), calc((100% - var(--wide)) / 2 + var(--gutter))); }
+.topbar .home, .site .home {
+  font: 600 1.25rem/1 var(--display); letter-spacing: .02em; color: var(--case-ink); text-decoration: none;
+}
+.topbar nav, .site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: .95rem; }
+.topbar nav a, .site nav a { color: var(--case-muted); text-decoration: none; }
+.topbar nav a:hover, .site nav a:hover, .topbar nav a[aria-current], .site nav a[aria-current] { color: var(--case-ink); }
+.topbar :focus-visible, .site :focus-visible, .hero :focus-visible { outline-color: var(--ring); }
+@media (max-width: 34rem) { .topbar nav .opt { display: none; } }
+
+/* ---- the front pages ---- */
+.wrap { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
+a.link, .front main a:not(.btn) { color: inherit; text-decoration: underline; text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a.link:hover, .front main a:not(.btn):hover { text-decoration-thickness: 2px; }
+
+.hero { background: var(--case); color: var(--case-ink); padding: clamp(3.5rem, 9vw, 7rem) 0 0; overflow: hidden; }
+.hero h1 {
+  font: 500 clamp(2.75rem, 7.5vw, 5.75rem)/.98 var(--display); letter-spacing: -.01em;
+  margin: 0 0 1.75rem; max-width: 13ch; text-wrap: balance;
+}
+.hero .lede { font-size: clamp(1.125rem, 1.6vw, 1.3rem); line-height: 1.55; color: var(--case-muted);
+  max-width: 36rem; margin: 0 0 2.25rem; }
+.hero .lede strong { color: var(--case-ink); font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 2.875rem; padding: 0 1.5rem; border-radius: 999px;
+  font: 600 1.0625rem/1 var(--display); letter-spacing: .02em; text-decoration: none;
+}
+.btn-ring { background: var(--ring); color: #1d2023; }
+.btn-ring:hover { background: #7ad3d6; }
+.btn-line { color: var(--case-ink); box-shadow: inset 0 0 0 1px var(--case-muted); }
+.btn-line:hover { box-shadow: inset 0 0 0 1px var(--case-ink); }
+.hero .fine { font-size: .9rem; color: var(--case-muted); margin: 1rem 0 0; max-width: 36rem; }
+@media (min-width: 64rem) {
+  .hero { padding-top: 4.5rem; }
+  .hero-head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem; align-items: end; }
+  .hero h1 { margin: 0; max-width: none; font-size: clamp(3.5rem, 5.6vw, 5.25rem); }
+  .hero .lede { margin-bottom: 1.75rem; }
+}
+
+/* the hero's course of a session: the rhythm sinks from theta into delta, rests, and rises to wake you */
+.course { position: relative; margin: clamp(3rem, 7vw, 5rem) 0 0; padding-bottom: 1.5rem; }
+.course-plot { position: relative; height: clamp(9rem, 20vw, 13rem); }
+.course svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.course .grid line { stroke: var(--case-rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.course .line { fill: none; stroke: var(--ring); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke; }
+.course .band { position: absolute; left: 0; transform: translateY(-115%); font-size: .8rem; color: var(--case-muted); }
+.course .phases { display: grid; grid-template-columns: 22% 34% 30% 14%; margin: .9rem 0 0; padding: 0;
+  list-style: none; font-size: .9rem; color: var(--case-muted); }
+.course .phases li { border-left: 1px solid var(--case-rule); padding: 0 .75rem 0 .6rem; line-height: 1.35; }
+.course .phases b { display: block; font: 600 1.0625rem/1.3 var(--display); color: var(--case-ink); letter-spacing: .01em; }
+.course figcaption { margin: 1.25rem 0 0; font-size: .9rem; color: var(--case-muted); max-width: 40rem; }
+@media (max-width: 40rem) {
+  .course .phases { grid-template-columns: 1fr 1fr; row-gap: .9rem; }
+}
+/* one moment of motion: the line is drawn once, as slowly as an out-breath */
+@media (prefers-reduced-motion: no-preference) {
+  .course svg .line { clip-path: inset(-10% 100% -10% 0); animation: exhale 6.5s cubic-bezier(.3, .1, .3, 1) .4s forwards; }
+  @keyframes exhale { to { clip-path: inset(-10% -2% -10% 0); } }
+}
+
+.panel { background: linear-gradient(var(--case) 0 4.5rem, var(--paper) 4.5rem); margin-top: -1px; padding: 1px 0 clamp(3rem, 7vw, 5rem); }
+.panel figure.wrap { margin: 0 auto; }
+.panel img { display: block; width: 100%; }
+.panel figcaption { margin-top: .9rem; color: var(--muted); font-size: .95rem; }
+
+.sect { padding: clamp(3rem, 7vw, 5.5rem) 0; border-top: 1px solid var(--rule); }
+.sect h2 { font: 600 clamp(1.75rem, 3.4vw, 2.5rem)/1.1 var(--display); letter-spacing: -.005em; margin: 0 0 1rem; }
+.sect .intro { color: var(--muted); max-width: var(--measure); margin: 0 0 2.5rem; font-size: 1.125rem; }
+.split { display: grid; gap: 0 4rem; }
+@media (min-width: 56rem) { .split { grid-template-columns: 17rem 1fr; } .split .intro { margin-bottom: 0; } }
+
+/* the programs: a tuning list, the names as on the screen */
+.programs { margin: 0; padding: 0; list-style: none; }
+.programs li { display: grid; grid-template-columns: minmax(8.5rem, 12rem) 1fr; gap: .25rem 1.5rem; align-items: baseline;
+  padding: 1rem 0; border-top: 1px solid var(--rule); }
+.programs li:last-child { border-bottom: 1px solid var(--rule); }
+.programs .name { font: 600 1.5rem/1.1 var(--display); letter-spacing: .04em; }
+.programs .hz { font: 500 1.5rem/1.1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.programs .hz small { font-size: .9rem; font-weight: 500; margin-left: .2em; }
+.programs .what { grid-column: 1 / -1; color: var(--muted); font-size: 1rem; }
+@media (min-width: 40rem) {
+  .programs li { grid-template-columns: 11rem 9.5rem 1fr; }
+  .programs .what { grid-column: 3; }
+}
+
+/* the rest of what it does: term and text, two columns on a wide screen */
+.features { display: grid; gap: 2.25rem 3.5rem; margin: 0; }
+@media (min-width: 46rem) { .features { grid-template-columns: 1fr 1fr; } }
+.features dt { font: 600 1.3rem/1.2 var(--display); margin: 0 0 .4rem; }
+.features dd { margin: 0; color: var(--muted); max-width: 34rem; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 0 0 2.5rem; max-width: var(--measure); }
+.steps li { counter-increment: step; position: relative; padding: 0 0 0 3.25rem; margin: 0 0 1.25rem; min-height: 2.25rem; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -.2rem; width: 2.25rem; height: 2.25rem;
+  display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--accent); color: var(--accent);
+  font: 600 1.05rem/1 var(--display);
+}
+.code, .page pre { background: var(--surface); border-radius: 8px; padding: 1rem 1.25rem; overflow-x: auto;
+  font: .875rem/1.6 var(--mono); margin: 0; max-width: var(--measure); }
+.alt { color: var(--muted); margin: 0 0 .75rem; max-width: var(--measure); }
+.note, .page .callout { max-width: var(--measure); padding: 1rem 1.25rem; border-left: 3px solid var(--accent);
+  background: var(--surface); border-radius: 0 8px 8px 0; font-size: .95rem; }
+.note { margin: 2.5rem 0 0; }
+.note p, .page .callout p { margin: 0; }
+
+.foot { border-top: 1px solid var(--rule); color: var(--muted); font-size: .95rem; }
+.foot .wrap { padding-top: 2.5rem; padding-bottom: 3rem; display: grid; gap: .6rem; }
+.foot p { margin: 0; max-width: 46rem; }
+.foot .links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; color: var(--ink); }
+.foot a { color: inherit; }
+
+/* ---- the manuals (base/tools/manual_html.py's markup) ---- */
+.page main { max-width: 46rem; margin: 0 auto; padding: 3.5rem var(--gutter) 6rem; }
+.page main:focus { outline: none; }
+.page h1, .page h2, .page h3 { font-family: var(--display); text-wrap: balance; line-height: 1.12; }
+.page h1 { font-size: clamp(2.5rem, 6vw, 3.5rem); font-weight: 500; margin: 0 0 .75rem; }
+.page h2 { font-size: 2rem; font-weight: 600; margin: 4.5rem 0 1.25rem; padding-top: 1.75rem; border-top: 1px solid var(--rule); }
+.page h2 .num { color: var(--accent); font-weight: 500; margin-right: .5em; font-variant-numeric: tabular-nums; }
+.page h3 { font-size: 1.375rem; font-weight: 600; margin: 2.5rem 0 .6rem; }
+.page p, .page li { max-width: 68ch; }
+.page p { margin: 0 0 1rem; }
+.page ul, .page ol { padding-left: 1.35rem; margin: 0 0 1.25rem; }
+.page li { margin: .35rem 0; }
+.page li::marker { color: var(--accent); }
+.page strong { font-weight: 600; }
+.page a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px;
+  text-underline-offset: 3px; }
+.page a:hover { text-decoration-thickness: 2px; }
+.page .lede { color: var(--muted); margin-bottom: 2rem; }
+.page code { font: .86em var(--mono); background: var(--surface); padding: .1em .35em; border-radius: 4px; }
+.page pre { margin: 0 0 1.25rem; }
+.page pre code { background: none; padding: 0; font-size: inherit; }
+.page hr { display: none; }
+.page .callout { margin: 0 0 1.5rem; }
+
+.page .table { overflow-x: auto; margin: 0 0 1.75rem; border-top: 2px solid var(--ink); }
+.page table { border-collapse: collapse; width: 100%; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.page th, .page td { text-align: left; vertical-align: top; padding: .6rem .9rem .6rem 0; }
+.page th { font: 600 1rem/1.3 var(--display); color: var(--ink); }
+.page td { border-top: 1px solid var(--rule); }
+.page td:first-child { white-space: nowrap; }
+
+.page nav.contents { background: var(--surface); border-radius: 10px; padding: 1.25rem 1.5rem; margin: 2.5rem 0; }
+.page nav.contents h2 { margin: 0 0 .75rem; padding: 0; border: 0; font-size: 1.25rem; }
+.page nav.contents ol { columns: 2 15rem; column-gap: 2rem; margin: 0; padding-left: 1.5rem; }
+.page nav.contents li { break-inside: avoid; margin: .2rem 0; }
+.page nav.contents a { text-decoration: none; }
+.page nav.contents a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+
+.page .figs { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: .5rem 0 2rem; }
+.page figure { margin: 0; flex: 0 1 auto; }
+.page figure img { display: block; max-width: 100%; height: auto; }
+.page figure.shot img { width: 240px; image-rendering: pixelated; border-radius: 6px; box-shadow: 0 0 0 6px var(--case); }
+.page figure.wide { flex-basis: 100%; }
+.page figure.wide img { width: 100%; border-radius: 8px; }
+.page figcaption { color: var(--muted); font-size: .85rem; margin-top: .75rem; max-width: 240px; }
+/* the figures that are not screen captures (the panel, the keys, the quick start): the column's width */
+.page figure.shot:has(img:not([src*="screen-"])) { flex-basis: 100%; }
+.page figure.shot img:not([src*="screen-"]) { width: 100%; image-rendering: auto; box-shadow: none; }
+/* the panel's picture in docs/img keeps its light margin for the README: cut it off here */
+.page figure.shot img[src$="panel.png"] { clip-path: inset(.6% .45% round 3.6% / 5.7%); }
+.page figure.shot:has(img:not([src*="screen-"])) figcaption { max-width: none; }
+.page figure.wide figcaption { max-width: none; }
+.page details { border: 1px solid var(--rule); border-radius: 8px; padding: 0 1rem; margin: 0 0 1.25rem; }
+.page details > summary { cursor: pointer; padding: .75rem 0; }
+.page main > a.home { display: inline-block; font-size: .9rem; color: var(--muted); text-decoration: none; margin: 0 0 .5rem; }
+/* The installer's and the emulator's pages (fm1-base's tools/make_site.py makes them; tools/restyle.py app gives
+   them the site's header and this, after tokens.css). Their own rules and scripts stay; their colours and type
+   become the site's. The pages set their colours on :root:not([data-theme="light"]) for the dark scheme: the
+   :root:not([data-site]) below is as specific and comes later, so it wins in both schemes. */
+:root:not([data-site]) {
+  --paper: #f3f4f5; --surface: #e7e9eb; --ink: #2a2e33; --muted: #5d636a; --rule: #d3d7da;
+  --accent: #1b6e73; --focus: #1b6e73;
+  /* the installer's names */
+  --bg: var(--paper); --fg: var(--ink); --dim: var(--muted); --on-accent: #fff; --bad: #a3271b;
+  /* the emulator's names */
+  --ground: var(--paper); --card: var(--surface); --teal: var(--accent);
+  /* the drawn panel's lights: the screen's turquoise ring in place of fm1-base's coral */
+  --panel-lit: #5ec4c8; --panel-lit-ink: #1d2023; --panel-lit-white: #bfe8ea; --panel-lit-black: #5ec4c8;
+  --panel-dim: #2f5e61; --panel-dim-white: #d5e7e8; --panel-dim-black: #86b9bb;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-site]) {
+    --paper: #2a2d31; --surface: #33363b; --ink: #e6e8ea; --muted: #a6acb2; --rule: #44484e;
+    --accent: #6ccbcf; --focus: #6ccbcf; --on-accent: #1d2023; --bad: #ff8a73;
+    color-scheme: dark;
+  }
+}
+
+body.app { padding: 0; }
+body.app .topbar { display: block; max-width: none; margin: 0; }
+body.app .topbar nav { gap: .25rem 1.5rem; }
+body.app a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+body.app h1 { font: 500 clamp(2.25rem, 5vw, 3.25rem)/1.05 var(--display); letter-spacing: -.005em; margin: 0 0 1.5rem; }
+body.app h2 { font: 600 1.5rem/1.2 var(--display); }
+body.app button { font-family: var(--display); font-weight: 600; letter-spacing: .02em; }
+body.app :focus-visible { outline-color: var(--focus); }
+
+/* the installer: one column, its steps and buttons as before */
+.app-install main { max-width: 38rem; padding: clamp(2.5rem, 6vw, 4rem) var(--gutter) 0; }
+.app-install footer { max-width: 38rem; padding: 1.5rem var(--gutter) 3rem; border-top: 1px solid var(--rule); margin-top: 3rem; }
+.app-install .small { font-size: .925rem; color: var(--muted); }
+.app-install .small a { color: var(--ink); }
+.app-install h2 { margin: 3rem 0 .75rem; }
+.app-install button { min-height: 2.75rem; padding: 0 1.5rem; font-size: 1.0625rem; }
+.app-install button.plain { color: var(--ink); border-color: var(--muted); }
+.app-install .backup { border: 0; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--surface);
+  padding: 1rem 1.25rem; }
+.app-install .backup strong { color: var(--ink); }
+.app-install #log { font-family: var(--mono); border-color: var(--rule); background: var(--surface); }
+.app-install dialog { background: var(--paper); color: var(--ink); border-radius: 12px; }
+.app-install progress { accent-color: var(--accent); height: 6px; }
+
+/* the emulator: the drawn FM-1 as wide as the site, its controls below as before */
+.app-emu main { max-width: var(--wide); padding: clamp(1.5rem, 4vw, 2.5rem) var(--gutter) 3.5rem; }
+.app-emu h1 { margin-bottom: .4rem; }
+.app-emu .lede { color: var(--muted); margin: 0 0 1.75rem; max-width: 44rem; }
+.app-emu .start { background: rgba(36, 39, 43, .55); }
+.app-emu .start button { background: #5ec4c8; color: #1d2023; }
+.app-emu .start button:hover { background: #7ad3d6; }
+.app-emu .held .btnface, .app-emu .held .keyface { stroke: #5ec4c8; }
+.app-emu .latched .btnface, .app-emu .latched .keyface { stroke: #eceeef; }
+.app-emu .hit:focus-visible { outline-color: #5ec4c8; }
+.app-emu .bar { margin-top: 1.25rem; }
+.app-emu .bar button, .app-emu .speak button { font-size: 1rem; border-color: var(--rule); border-radius: 999px; padding: .35em 1em; }
+.app-emu .bar button:hover, .app-emu .speak button:hover:not(:disabled) { border-color: var(--ink); }
+.app-emu .speak { border-radius: 10px; border-color: var(--rule); }
+.app-emu .help { border-top: 1px solid var(--rule); padding-top: 2rem; margin-top: 2.5rem; }
+.app-emu .help h2 { font-size: 1.3rem; }
+</style>
 </head>
-<body>
-<header>
-  <h1>YOGA</h1>
-</header>
-<main>
+<body class="app app-emu">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="topbar-in"><a href="../" class="home">FM1 YOGA</a><nav aria-label="Site"><a href="../emu/" aria-current="page">Emulator</a><a href="../install/">Install</a><a href="../manual/">Manual</a><a href="https://github.com/michamilz/fm1-yoga">Source</a></nav></div></header>
+<main id="content" tabindex="-1">
+<h1>FM1 YOGA in the browser</h1>
+<p class="lede">The same code the FM-1 runs, with sound. Play it with the mouse or the computer's keyboard; switch it on to start.</p>
 <h2 class="sr">The FM-1</h2>
 <p class="turn">Turn your phone sideways for bigger controls.</p>
 <div class="devicebox">

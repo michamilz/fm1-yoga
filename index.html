@@ -68,23 +68,23 @@ img { max-width: 100%; height: auto; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* ---- the header, on the case (front pages and manuals) ---- */
-.bar, .page > .site {
+.topbar, .page > .site {
   position: sticky; top: 0; z-index: 50;
   background: var(--case); color: var(--case-ink); border-bottom: 1px solid var(--case-rule);
 }
-.bar-in, .page > .site {
+.topbar-in, .page > .site {
   display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.75rem; min-height: 3.75rem;
 }
-.bar-in { max-width: var(--wide); margin: 0 auto; padding: .5rem var(--gutter); }
+.topbar-in { max-width: var(--wide); margin: 0 auto; padding: .5rem var(--gutter); }
 .page > .site { margin: 0; padding: .5rem max(var(--gutter), calc((100% - var(--wide)) / 2 + var(--gutter))); }
-.bar .home, .site .home {
+.topbar .home, .site .home {
   font: 600 1.25rem/1 var(--display); letter-spacing: .02em; color: var(--case-ink); text-decoration: none;
 }
-.bar nav, .site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: .95rem; }
-.bar nav a, .site nav a { color: var(--case-muted); text-decoration: none; }
-.bar nav a:hover, .site nav a:hover, .bar nav a[aria-current], .site nav a[aria-current] { color: var(--case-ink); }
-.bar :focus-visible, .site :focus-visible, .hero :focus-visible { outline-color: var(--ring); }
-@media (max-width: 34rem) { .bar nav .opt { display: none; } }
+.topbar nav, .site nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: .95rem; }
+.topbar nav a, .site nav a { color: var(--case-muted); text-decoration: none; }
+.topbar nav a:hover, .site nav a:hover, .topbar nav a[aria-current], .site nav a[aria-current] { color: var(--case-ink); }
+.topbar :focus-visible, .site :focus-visible, .hero :focus-visible { outline-color: var(--ring); }
+@media (max-width: 34rem) { .topbar nav .opt { display: none; } }
 
 /* ---- the front pages ---- */
 .wrap { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
@@ -251,8 +251,8 @@ a.link:hover, .front main a:not(.btn):hover { text-decoration-thickness: 2px; }
 <body class="front">
   <a class="skip" href="#content">Skip to content</a>
 
-  <header class="bar">
-    <div class="bar-in">
+  <header class="topbar">
+    <div class="topbar-in">
       <a href="./" class="home" aria-current="page">FM1 YOGA</a>
       <nav aria-label="Site">
         <a href="emu/" class="opt">Emulator</a>
