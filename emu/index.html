@@ -208,9 +208,11 @@ a.link:hover, .front main a:not(.btn):hover { text-decoration-thickness: 2px; }
   @keyframes exhale { to { clip-path: inset(-10% -2% -10% 0); } }
 }
 
-.panel { background: linear-gradient(var(--case) 0 4.5rem, var(--paper) 4.5rem); margin-top: -1px; padding: 1px 0 clamp(3rem, 7vw, 5rem); }
+/* the drawn FM-1 on the light ground below the hero: its graphite would vanish into the hero's */
+.panel { padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(3rem, 7vw, 5rem); }
 .panel figure.wrap { margin: 0 auto; }
 .panel img { display: block; width: 100%; }
+@media (prefers-color-scheme: dark) { .panel img { filter: drop-shadow(0 0 1px #7a8087); } }
 .panel figcaption { margin-top: .9rem; color: var(--muted); font-size: .95rem; }
 
 .sect { padding: clamp(3rem, 7vw, 5.5rem) 0; border-top: 1px solid var(--rule); }
